@@ -7,6 +7,8 @@ import {
   buscarTodosOsProdutos
 } from './api.js';
 import { configurarCarrosselMaisVendidos } from './carrossel.js';
+import { criarControladorAvisoFavoritos } from './aviso-favoritos.js?v=1.0.1';
+import { configurarDestaques } from './destaques.js?v=1.0.4';
 import { criarControladorCatalogo, possuiConsultaAtiva } from './catalogo.js';
 import {
   atualizarModalProdutoUI,
@@ -21,7 +23,7 @@ import {
   renderizarListaFavoritos,
   renderizarMaisVendidos,
   renderizarProdutos
-} from './ui.js';
+} from './ui.js?v=1.0.3';
 import {
   configurarBloqueioRolagemModais,
   configurarFaq,
@@ -44,7 +46,7 @@ import {
   removerFavorito,
   verificarFavorito
 } from './storage.js';
-import { configurarLinksWhatsApp } from './whatsapp.js';
+import { configurarLinksWhatsApp } from './whatsapp.js?v=1.0.1';
 
 const catalogo = criarControladorCatalogo({
   fontesDeDados: {
@@ -56,6 +58,23 @@ const catalogo = criarControladorCatalogo({
 });
 let produtosAtuais = [];
 let produtosMaisVendidos = [];
+let exibirAvisoFavoritos = () => false;
+
+/** Ponto único de exibição após adicionar um favorito pelo card ou pelos detalhes. */
+function abrirFavoritosAposAdicionar(modalProduto = null) {
+  const modalFavoritos = document.getElementById('dialog-favorite');
+  if (!modalFavoritos) return;
+
+  setTimeout(() => {
+    if (modalProduto?.open) modalProduto.close();
+
+    const abrirLista = () => {
+      if (!modalFavoritos.open) modalFavoritos.showModal();
+    };
+
+    if (!exibirAvisoFavoritos(abrirLista)) abrirLista();
+  }, 250);
+}
 
 function sincronizarInterfaceFavoritos() {
   const favoritos = obterFavoritos();
@@ -93,7 +112,9 @@ function atualizarCatalogoNaTela(resultado) {
   renderizarProdutos(
     resultado.acrescentou ? resultado.ultimaPagina : resultado.produtos,
     Boolean(resultado.acrescentou),
-    obterFavoritos()
+    obterFavoritos(),
+    'grid',
+    resultado.modo
   );
   controlarVisibilidadeBotaoPaginacao(resultado.temMais, resultado.carregando);
   controlarVisibilidadeBotaoCatalogoCompleto(possuiConsultaAtiva(resultado.modo));
@@ -184,7 +205,7 @@ function configurarProximaPagina() {
 }
 
 async function voltarParaCatalogoCompleto() {
-  mostrarToast(`Redirecionado para o Catálogo Completo...`)
+  mostrarToast(`Redirecionado para o Catálogo Completo...`);
   try {
     const resultado = await catalogo.carregarCatalogo();
     atualizarCatalogoNaTela(resultado);
@@ -208,27 +229,169 @@ function fecharMenuERolar(modalMenu) {
   });
 }
 
-function configurarFiltroCategoria() {
+async function carregarCategoria(categoria, subcategoria = null) {
+  try {
+    mostrarToast(`Carregando Categoria "${categoria}"...`, 'sucesso');
+    const resultado = await catalogo.aplicarCategoria(categoria, subcategoria);
+    atualizarCatalogoNaTela(resultado);
+  } catch (erro) {
+    console.error('Falha ao filtrar por categoria', erro);
+    mostrarToast('Não foi possível carregar esta categoria. Tente novamente.', 'removido');
+  }
+}
+
+export function configurarFiltroCategoria() {
   const listaCategorias = document.querySelector('.lista-modal-categoria');
   const modalMenu = document.getElementById('modal-menu');
   if (!listaCategorias) return;
 
   listaCategorias.addEventListener('click', async (evento) => {
-    const item = evento.target.closest('.item-categoria-modal');
-    if (!item) return;
+    const botaoAccordion = evento.target.closest('.btn-alternar-categoria');
+    if (botaoAccordion) {
+      const abrir = botaoAccordion.getAttribute('aria-expanded') !== 'true';
+      listaCategorias.querySelectorAll('.btn-alternar-categoria').forEach((botao) => {
+        const expandido = botao === botaoAccordion && abrir;
+        botao.setAttribute('aria-expanded', String(expandido));
+        document.getElementById(botao.getAttribute('aria-controls')).hidden = !expandido;
+      });
+      if (abrir) {
+        const areaRolavel = listaCategorias.closest('.corpo-menu-scroll');
+        const item = botaoAccordion.closest('.item-categoria-modal');
+        if (areaRolavel && item) {
+          const area = areaRolavel.getBoundingClientRect();
+          const categoria = item.getBoundingClientRect();
+          const espaco = parseFloat(getComputedStyle(areaRolavel).paddingTop) || 0;
+          if (categoria.top < area.top + espaco || categoria.bottom > area.bottom - espaco) {
+            areaRolavel.scrollTo({
+              top: areaRolavel.scrollTop + categoria.top - area.top - espaco,
+              behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches
+                ? 'instant'
+                : 'smooth'
+            });
+          }
+        }
+      }
+      return;
+    }
 
-    const categoria = item.querySelector('.texto-categoria')?.textContent.trim();
+    const botaoFiltro = evento.target.closest('.btn-filtrar-categoria');
+    if (!botaoFiltro) return;
+
+    const { categoria, subcategoria } = botaoFiltro.dataset;
     if (!categoria) return;
 
-    try {
-      fecharMenuERolar(modalMenu);
-      mostrarToast(`Carregando Categoria "${categoria}"...`, 'sucesso');
-      const resultado = await catalogo.aplicarCategoria(categoria);
-      atualizarCatalogoNaTela(resultado);
-    } catch (erro) {
-      console.error('Falha ao filtrar por categoria', erro);
-      mostrarToast('Não foi possível carregar esta categoria. Tente novamente.', 'removido');
+    fecharMenuERolar(modalMenu);
+    await carregarCategoria(categoria, subcategoria || null);
+  });
+}
+
+function configurarCarrosselCategorias() {
+  const carrossel = document.getElementById('carrossel-categorias');
+  const anterior = document.getElementById('btn-categorias-anterior');
+  const proximo = document.getElementById('btn-categorias-proximo');
+  const painel = document.getElementById('categorias-subcategorias');
+  const secao = carrossel?.closest('.secao-categorias');
+  if (!carrossel || !anterior || !proximo || !painel || !secao) return;
+
+  const cards = carrossel.querySelectorAll('.categoria-card');
+  let cardAberto = null;
+  cards.forEach((card) => {
+    card.setAttribute('aria-controls', painel.id);
+    card.setAttribute('aria-expanded', 'false');
+  });
+
+  const fecharPainel = () => {
+    painel.hidden = true;
+    cardAberto?.setAttribute('aria-expanded', 'false');
+    cardAberto = null;
+  };
+
+  const atualizarControles = () => {
+    const fim = carrossel.scrollWidth - carrossel.clientWidth;
+    anterior.disabled = carrossel.scrollLeft <= 1;
+    proximo.disabled = carrossel.scrollLeft >= fim - 1;
+  };
+
+  const rolar = (direcao) => {
+    const card = carrossel.querySelector('li');
+    if (!card) return;
+    const distancia =
+      card.getBoundingClientRect().width + parseFloat(getComputedStyle(carrossel).gap);
+    carrossel.scrollBy({
+      left: distancia * 3 * direcao,
+      behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth'
+    });
+  };
+
+  anterior.addEventListener('click', () => rolar(-1));
+  proximo.addEventListener('click', () => rolar(1));
+  carrossel.addEventListener('scroll', atualizarControles, { passive: true });
+  window.addEventListener('resize', atualizarControles);
+  atualizarControles();
+
+  carrossel.addEventListener('click', (evento) => {
+    const botao = evento.target.closest('.categoria-card');
+    if (!botao || !carrossel.contains(botao)) return;
+
+    if (cardAberto === botao && !painel.hidden) {
+      fecharPainel();
+      return;
     }
+
+    const categoria = botao.dataset.categoria;
+    const origem = Array.from(
+      document.querySelectorAll('.lista-modal-categoria .btn-alternar-categoria')
+    ).find((item) => item.dataset.categoria === categoria);
+    const sublista = origem && document.getElementById(origem.getAttribute('aria-controls'));
+    const opcoes = sublista?.querySelectorAll('.btn-filtrar-categoria');
+    if (!opcoes?.length) {
+      fecharPainel();
+      document.querySelector('.conteudo')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      void carregarCategoria(categoria);
+      return;
+    }
+
+    const itens = Array.from(opcoes, (opcaoOriginal) => {
+      const item = document.createElement('li');
+      const opcao = document.createElement('button');
+      opcao.type = 'button';
+      opcao.className = 'btn-filtrar-categoria categoria-subcategoria';
+      opcao.dataset.categoria = opcaoOriginal.dataset.categoria;
+      opcao.dataset.subcategoria = opcaoOriginal.dataset.subcategoria || '';
+      opcao.textContent = opcaoOriginal.textContent.trim();
+      if (opcaoOriginal.hasAttribute('aria-label')) {
+        opcao.setAttribute('aria-label', opcaoOriginal.getAttribute('aria-label'));
+      }
+      item.append(opcao);
+      return item;
+    });
+
+    fecharPainel();
+    painel.replaceChildren(...itens);
+    painel.setAttribute('aria-label', `Opções de ${categoria}`);
+    painel.hidden = false;
+    botao.setAttribute('aria-expanded', 'true');
+    cardAberto = botao;
+    itens[0].querySelector('button').focus({ preventScroll: true });
+    secao.scrollIntoView({
+      behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth',
+      block: 'start'
+    });
+  });
+
+  painel.addEventListener('click', async (evento) => {
+    const botao = evento.target.closest('.categoria-subcategoria');
+    if (!botao || !painel.contains(botao)) return;
+
+    document.querySelector('.conteudo')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    await carregarCategoria(botao.dataset.categoria, botao.dataset.subcategoria || null);
+  });
+
+  painel.addEventListener('keydown', (evento) => {
+    if (evento.key !== 'Escape') return;
+    const card = cardAberto;
+    fecharPainel();
+    card?.focus();
   });
 }
 
@@ -265,6 +428,25 @@ function configurarPesquisa() {
   });
 }
 
+function configurarEstadoVazioCatalogo() {
+  const grid = document.getElementById('grid');
+  if (!grid) return;
+
+  grid.addEventListener('click', (evento) => {
+    if (evento.target.closest('[data-action="abrir-busca"]')) {
+      document.getElementById('btn-abrir-busca')?.click();
+      return;
+    }
+
+    if (!evento.target.closest('[data-action="explorar-categorias"]')) return;
+
+    document.querySelector('.abrir-menu')?.click();
+    const corpoMenu = document.querySelector('#modal-menu .corpo-menu-scroll');
+    if (corpoMenu) corpoMenu.scrollTop = 0;
+    document.querySelector('#modal-menu .btn-alternar-categoria')?.focus({ preventScroll: true });
+  });
+}
+
 function configurarFiltroMagico() {
   const formulario = document.getElementById('form-filtro-magico');
   const modalMagic = document.getElementById('modal-filtro-magico');
@@ -279,7 +461,6 @@ function configurarFiltroMagico() {
       marca: dados.get('marca')
     };
 
-
     try {
       const resultado = await catalogo.aplicarFiltros(filtros);
       atualizarCatalogoNaTela(resultado);
@@ -291,7 +472,7 @@ function configurarFiltroMagico() {
       console.error('Falha no filtro mágico', erro);
       mostrarToast('Não foi possível buscar. Tente novamente.', 'removido');
     }
-      mostrarToast(`Busca feita por Filtro Mágico...`);
+    mostrarToast(`Busca feita por Filtro Mágico...`);
   });
 }
 
@@ -306,7 +487,6 @@ function encontrarProdutoPorCodigo(codigo) {
 }
 
 function configurarModalProduto() {
-  const modalFavoritos = document.getElementById('dialog-favorite');
   const modalProduto = document.getElementById('modal-produto');
   const botaoFechar = document.getElementById('btn-fechar-modal');
   const botaoFavoritar = document.getElementById('btn-favoritar-modal');
@@ -352,12 +532,7 @@ function configurarModalProduto() {
 
     atualizarModalProdutoUI(produtoAtualNoModal, verificarFavorito);
 
-    if (resultado.foiAdicionado && modalProduto && modalFavoritos) {
-      setTimeout(() => {
-        if (modalProduto.open) modalProduto.close();
-        modalFavoritos.showModal();
-      }, 250);
-    }
+    if (resultado.foiAdicionado) abrirFavoritosAposAdicionar(modalProduto);
   });
 
   botaoFechar?.addEventListener('click', () => modalProduto?.close());
@@ -376,9 +551,7 @@ function configurarCliqueNosCards() {
     const resultado = favoritarComFeedback(produto);
 
     if (resultado.sucesso && resultado.foiAdicionado) {
-      setTimeout(() => {
-        document.getElementById('dialog-favorite')?.showModal();
-      }, 250);
+      abrirFavoritosAposAdicionar();
     }
   });
 }
@@ -445,10 +618,14 @@ function configurarBotaoConsultar() {
 }
 
 document.addEventListener('DOMContentLoaded', () => {
+  exibirAvisoFavoritos = criarControladorAvisoFavoritos();
+  configurarDestaques();
   configurarBloqueioRolagemModais();
   configurarLinksWhatsApp();
   configurarPesquisa();
+  configurarEstadoVazioCatalogo();
   configurarFiltroCategoria();
+  configurarCarrosselCategorias();
   configurarCliqueNosCards();
   configurarFaq();
   configurarModalProduto();

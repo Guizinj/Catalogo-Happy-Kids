@@ -8,14 +8,20 @@ Catálogo público de brinquedos da Happy Kids. O cliente pode navegar pelos pro
 - Título contextual: **Destaques**, resultado da busca, resultado do filtro ou categoria escolhida.
 - Busca pelo conteúdo da coluna `termos_busca`.
 - Filtro de presentes por idade, gênero e marca.
-- Navegação por categorias comerciais.
+- Navegação por categorias comerciais e subcategorias em menu expansível.
+- Banner horizontal de Dia das Crianças no desktop e carrossel de artes no celular, com navegação por toque e rotação automática.
 - Carrossel horizontal de **Mais vendidos**, alimentado pela coluna booleana `mais_vendido`.
 - Modal do produto com galeria de até três imagens e visualização ampliada em tela cheia.
 - Favoritos persistidos no `localStorage`, com quantidade de 1 a 99.
+- Aviso sobre navegação anônima na primeira adição aos favoritos, pelo card ou pelos detalhes.
 - Total estimado e mensagem pronta para consultar a loja pelo WhatsApp.
 - FAQ, localização das lojas e atalhos de atendimento.
 
 O botão **Ver catálogo completo** começa oculto. Ele aparece somente depois de uma busca, filtro ou seleção de categoria, permitindo desfazer a consulta ativa.
+
+As três artes originais estão em `imagens/arte 1.png` até `imagens/arte 3.png`. O carrossel usa versões em resolução integral, de `imagens/destaque-1-hq.jpg` até `imagens/destaque-3-hq.jpg`. Ao trocar uma arte, atualize sua versão exibida e o texto alternativo no `index.html`.
+
+O banner do desktop usa `imagens/banner-desktop-hq.jpg`, derivado de `imagens/banner.png` na resolução integral. Clique nele para ir ao catálogo. Ao trocar o banner, atualize a versão exibida e seu texto alternativo no `index.html`.
 
 ## Tecnologias
 
@@ -27,7 +33,7 @@ O botão **Ver catálogo completo** começa oculto. Ele aparece somente depois d
 - Node.js apenas para testes, validação de sintaxe e formatação.
 - Prettier `3.6.2` como dependência de desenvolvimento.
 
-Não existe etapa de compilação: em produção, a hospedagem entrega os arquivos estáticos diretamente ao navegador.
+Não existe etapa de build: a hospedagem entrega os arquivos estáticos da raiz diretamente ao navegador. Edite `index.html`, `css/`, `js/` e `imagens/` nesta pasta; não há uma cópia gerada em outro diretório. Use Node.js 22 ou superior apenas para as ferramentas de desenvolvimento.
 
 ## Estrutura do projeto
 
@@ -40,6 +46,7 @@ Catalogo Happy Kids/
 │   ├── base.css                 Regras globais e utilitários
 │   ├── produtos.css             Cards e catálogo
 │   ├── mais-vendidos.css        Carrossel horizontal
+│   ├── destaques.css            Banner desktop e carrossel do celular
 │   └── ...                      Estilos dos demais componentes
 ├── js/
 │   ├── config.js                Supabase, bucket e telefones públicos
@@ -47,6 +54,7 @@ Catalogo Happy Kids/
 │   ├── api.js                   Consultas públicas ao Supabase
 │   ├── catalogo.js              Estado, modos e paginação
 │   ├── carrossel.js             Movimento do carrossel Mais vendidos
+│   ├── destaques.js             Movimento do carrossel de artes
 │   ├── storage.js               Favoritos no localStorage
 │   ├── ui.js                    Renderização e feedback visual
 │   ├── modais.js                Abertura e fechamento dos dialogs
@@ -113,6 +121,7 @@ A tabela pública `produtos` precisa manter estes campos:
 | `genero`            | texto            | Filtro de público                           |
 | `marca`             | texto            | Filtro de marca                             |
 | `categoria`         | texto            | Navegação por categoria                     |
+| `subcategorias`     | lista de textos  | Filtro opcional dentro da categoria         |
 | `termos_busca`      | texto            | Conteúdo pesquisável pelo cliente           |
 | `mais_vendido`      | booleano         | Inclui o item no carrossel quando `true`    |
 
@@ -145,6 +154,21 @@ No modal do produto, a imagem principal pode ser aberta em tela cheia. O visuali
 
 Nunca coloque `service_role`, senha de banco, token administrativo, chave secret ou webhook privado no repositório. Como o catálogo acessa o Supabase pelo navegador, RLS e as permissões do Storage são obrigatórias.
 
+## Deploy em domínio próprio
+
+1. Instale as ferramentas com `npm ci` (ou `npm.cmd ci` no PowerShell).
+2. Execute `npm run check` e `npm test` (ou `npm.cmd run check` e `npm.cmd test` no PowerShell).
+3. Envie **`index.html`, `css/`, `js/`, `imagens/` e `sitemap.xml` da raiz do projeto** para a raiz pública da hospedagem, como `public_html/`, `www/` ou o diretório indicado pelo provedor. O `index.html` deve ficar diretamente nessa raiz.
+4. Aponte o DNS do domínio para a hospedagem conforme as instruções do provedor e habilite HTTPS.
+
+Preserve os nomes e a estrutura das pastas. Não envie a raiz inteira do repositório: `.git/`, `.rollback/`, `.vscode/`, `node_modules/`, testes, documentação e configurações de desenvolvimento não fazem parte do site público. Para atualizações, envie somente os arquivos alterados, mantendo seus caminhos.
+
+O título, a descrição e os dados estruturados `WebSite` estão no `<head>` de `index.html`. O `sitemap.xml` lista o endereço público do catálogo; atualize sua data `lastmod` quando publicar uma alteração relevante na página.
+
+O servidor de produção não precisa executar Node.js, PHP ou um backend próprio. Ele precisa servir HTML, CSS, JavaScript (incluindo módulos ES) e imagens com os tipos MIME corretos. Os dados continuam sendo consultados no Supabase configurado em `js/config.js`; não são necessárias variáveis de ambiente para a configuração atual.
+
+Confira o domínio publicado, pois DNS, HTTPS e cabeçalhos dependem da hospedagem. Os arquivos CSS e JS mantêm os nomes originais: configure revalidação de cache (por exemplo, `Cache-Control: no-cache`) para HTML, CSS e JS, evitando versões antigas após atualizações. A configuração desses cabeçalhos depende do servidor usado.
+
 ## Antes de publicar
 
 - Execute `npm run format:check`, `npm run check` e `npm test`.
@@ -157,7 +181,7 @@ Nunca coloque `service_role`, senha de banco, token administrativo, chave secret
 
 - Os favoritos pertencem somente ao navegador e dispositivo atuais.
 - O total é uma estimativa; o site não cria pedido nem reserva estoque.
-- As categorias dependem do texto comercial salvo no banco.
+- As categorias e subcategorias dependem dos valores comerciais exatos salvos no banco.
 - A interface testa até três endereços de imagem e inclui na galeria somente os arquivos que carregarem corretamente.
 - Policies, migrations do Supabase e configuração da hospedagem não ficam versionadas neste repositório.
 

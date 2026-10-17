@@ -1,5 +1,6 @@
 import { supabase } from './config.js';
-import { CAMPOS_PRODUTO_PUBLICOS, escaparPadraoIlike, normalizarListaProdutos } from './domain.js';
+import { LIMITE_POR_PAGINA } from './catalogo.js';
+import { CAMPOS_PRODUTO_PUBLICOS, normalizarListaProdutos } from './domain.js';
 
 function aplicarOrdenacao(consulta) {
   return consulta
@@ -7,9 +8,9 @@ function aplicarOrdenacao(consulta) {
     .order('codigo', { ascending: true });
 }
 
-async function executarConsultaPaginada(consulta, pagina = 0, limite = 14) {
+async function executarConsultaPaginada(consulta, pagina = 0, limite = LIMITE_POR_PAGINA) {
   const paginaNormalizada = Math.max(0, Number.parseInt(pagina, 10) || 0);
-  const limiteNormalizado = Math.max(1, Number.parseInt(limite, 10) || 14);
+  const limiteNormalizado = Math.max(1, Number.parseInt(limite, 10) || LIMITE_POR_PAGINA);
   const inicio = paginaNormalizada * limiteNormalizado;
 
   // Busca um registro extra para saber se existe uma próxima página sem
@@ -30,7 +31,7 @@ async function executarConsultaPaginada(consulta, pagina = 0, limite = 14) {
   };
 }
 
-export async function buscarTodosOsProdutos(pagina = 0, limite = 14) {
+export async function buscarTodosOsProdutos(pagina = 0, limite = LIMITE_POR_PAGINA) {
   const consulta = aplicarOrdenacao(
     supabase.from('produtos').select(CAMPOS_PRODUTO_PUBLICOS).eq('estoque', true)
   );
@@ -41,13 +42,12 @@ export async function buscarTodosOsProdutos(pagina = 0, limite = 14) {
 export async function buscarProdutosMaisVendidos(limite = 10) {
   const limiteNormalizado = Math.max(1, Number.parseInt(limite, 10) || 10);
 
-  const consulta = aplicarOrdenacao(
-    supabase
+  const consulta = supabase
       .from('produtos')
       .select(CAMPOS_PRODUTO_PUBLICOS)
       .eq('estoque', true)
       .eq('mais_vendido', true)
-  );
+      .order('codigo', {ascending: false});
 
   const { data, error } = await consulta.limit(limiteNormalizado);
 
@@ -59,25 +59,35 @@ export async function buscarProdutosMaisVendidos(limite = 10) {
   return normalizarListaProdutos(data);
 }
 
-export async function buscarProdutosPorNome(filtro, pagina = 0, limite = 14) {
-  const termo = String(filtro ?? '').trim();
+export async function buscarProdutosPorNome(filtro, pagina = 0, limite = LIMITE_POR_PAGINA) {
+  const termo = String(filtro ?? '')
+    .toLowerCase()
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .replace(/[^a-z0-9]+/g, ' ')
+    .trim();
 
   if (!termo) {
     return { produtos: [], temMais: false };
   }
 
-  const consulta = aplicarOrdenacao(
-    supabase
-      .from('produtos')
-      .select(CAMPOS_PRODUTO_PUBLICOS)
-      .eq('estoque', true)
-      .ilike('termos_busca', '%' + escaparPadraoIlike(termo) + '%')
-  );
+  let consulta = supabase
+    .from('produtos')
+    .select(CAMPOS_PRODUTO_PUBLICOS)
+    .eq('estoque', true);
 
-  return executarConsultaPaginada(consulta, pagina, limite);
+  for (const palavra of termo.split(' ')) {
+    consulta = consulta.ilike('busca_normalizada', `% ${palavra} %`);
+  }
+
+  return executarConsultaPaginada(aplicarOrdenacao(consulta), pagina, limite);
 }
 
-export async function buscarProdutosPorFiltros(filtros = {}, pagina = 0, limite = 14) {
+export async function buscarProdutosPorFiltros(
+  filtros = {},
+  pagina = 0,
+  limite = LIMITE_POR_PAGINA
+) {
   let consulta = supabase.from('produtos').select(CAMPOS_PRODUTO_PUBLICOS).eq('estoque', true);
 
   const idade = Number(filtros.idade);
@@ -127,24 +137,29 @@ export async function buscarProdutosPorCodigos(codigos) {
   }
 }
 
-export async function buscarProdutosPorCategoria(categoria, pagina = 0, limite = 14) {
+export async function buscarProdutosPorCategoria(
+  categoria,
+  subcategoria = null,
+  pagina = 0,
+  limite = LIMITE_POR_PAGINA
+) {
   const categoriaNormalizada = String(categoria ?? '').trim();
+  const subcategoriaNormalizada = String(subcategoria ?? '').trim();
 
   if (!categoriaNormalizada) {
     return { produtos: [], temMais: false };
   }
 
-  // A categoria atual é um rótulo comercial completo. A comparação parcial
-  // preserva compatibilidade com o catálogo existente; caracteres curingas
-  // são escapados. Quando o banco ganhar um identificador normalizado, esta
-  // consulta deve migrar para ele.
-  const consulta = aplicarOrdenacao(
-    supabase
-      .from('produtos')
-      .select(CAMPOS_PRODUTO_PUBLICOS)
-      .eq('estoque', true)
-      .ilike('categoria', '%' + escaparPadraoIlike(categoriaNormalizada) + '%')
-  );
+  let consulta = supabase
+    .from('produtos')
+    .select(CAMPOS_PRODUTO_PUBLICOS)
+    .eq('estoque', true)
+    .eq('categoria', categoriaNormalizada);
 
-  return executarConsultaPaginada(consulta, pagina, limite);
+  if (subcategoriaNormalizada) {
+    const valorArray = subcategoriaNormalizada.replace(/\\/g, '\\\\').replace(/"/g, '\\"');
+    consulta = consulta.filter('subcategorias', 'cs', `{"${valorArray}"}`);
+  }
+
+  return executarConsultaPaginada(aplicarOrdenacao(consulta), pagina, limite);
 }

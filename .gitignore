@@ -1,4 +1,8 @@
 node_modules/
+.rollback/
+.env
+.env.*
+!.env.example
 .DS_Store
 Thumbs.db
 *.log
