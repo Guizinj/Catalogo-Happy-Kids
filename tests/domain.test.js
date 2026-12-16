@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 
-import { escaparPadraoIlike, normalizarListaFavoritos, normalizarProduto } from '../js/domain.js';
+import { normalizarListaFavoritos, normalizarProduto } from '../js/domain.js';
 import {
   criarControladorCatalogo,
   LIMITE_POR_PAGINA,
@@ -76,10 +76,6 @@ test('recupera favoritos válidos, limita quantidade e remove duplicados', () =>
       quantidade: 2
     }
   ]);
-});
-
-test('escapa curingas de busca ILIKE', () => {
-  assert.equal(escaparPadraoIlike('100%_\\'), '100\\%\\_\\\\');
 });
 
 test('so exibe retorno ao catalogo quando ha busca ou filtro ativo', () => {
@@ -282,7 +278,7 @@ test('resposta antiga de carregar mais não acrescenta produtos após troca de c
   assert.deepEqual(catalogo.obterEstado().produtos, [{ codigo: 'Jogos' }]);
 });
 
-test('consulta por categoria usa igualdade e só filtra subcategoria quando selecionada', async (t) => {
+test('consultas públicas preservam filtros de categoria e busca', async (t) => {
   const chamadas = [];
   globalThis.window = {
     supabase: {
@@ -304,6 +300,10 @@ test('consulta por categoria usa igualdade e só filtra subcategoria quando sele
               operacoes.push(['filter', campo, operador, valor]);
               return this;
             },
+            ilike(campo, valor) {
+              operacoes.push(['ilike', campo, valor]);
+              return this;
+            },
             order(campo) {
               operacoes.push(['order', campo]);
               return this;
@@ -317,7 +317,7 @@ test('consulta por categoria usa igualdade e só filtra subcategoria quando sele
       })
     }
   };
-  const { buscarProdutosPorCategoria } = await import('../js/api.js');
+  const { buscarProdutosPorCategoria, buscarProdutosPorNome } = await import('../js/api.js');
 
   await buscarProdutosPorCategoria('Bebês', null, 0, 20);
   await buscarProdutosPorCategoria('Bebês', 'Banho', 1, 20);
@@ -346,6 +346,31 @@ test('consulta por categoria usa igualdade e só filtra subcategoria quando sele
       chamadas[2].find(([operacao]) => operacao === 'filter'),
       ['filter', 'subcategorias', 'cs', '{"Artes, Música e Criação"}']
     );
+  });
+
+  await t.test('busca aceita acentos e impede curingas fornecidos pelo usuário', async () => {
+    await buscarProdutosPorNome('  Mésá INTERATIVA 100%_\\  ');
+    const operacoes = chamadas.at(-1);
+
+    assert.deepEqual(
+      operacoes.filter(([operacao]) => operacao === 'ilike'),
+      [
+        ['ilike', 'busca_normalizada', '% mesa %'],
+        ['ilike', 'busca_normalizada', '% interativa %'],
+        ['ilike', 'busca_normalizada', '% 100 %']
+      ]
+    );
+    assert.ok(
+      operacoes.some(
+        ([operacao, campo, valor]) => operacao === 'eq' && campo === 'estoque' && valor === true
+      )
+    );
+  });
+
+  await t.test('busca sem palavras não consulta nem devolve o catálogo inteiro', async () => {
+    const consultasAntes = chamadas.length;
+    assert.deepEqual(await buscarProdutosPorNome(' %_\\ '), { produtos: [], temMais: false });
+    assert.equal(chamadas.length, consultasAntes);
   });
 });
 

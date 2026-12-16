@@ -182,9 +182,8 @@
 }
 
 #btn-entendi-aviso-favoritos:hover {
-  transform: scale(1.02)
+  transform: scale(1.02);
 }
-
 
 /* =======================================================
    ESTILO DO ESTADO VAZIO (FAVORITOS)
@@ -287,12 +286,6 @@
   overflow-y: auto;
   padding: 5px 5px;
 }
-.remove {
-  position: fixed;
-  right: 0;
-  margin-right: 15px;
-}
-
 /* =========================================
    MODAL DE FAVORITOS - MINI CARDS
 ========================================= */
@@ -353,11 +346,6 @@
   font-weight: 700;
   color: var(--logo-laranja);
   font-family: var(--fonte-titulos);
-}
-
-/* Ícone da lixeira */
-.btn-remover-favorito .material-symbols-outlined {
-  font-size: 20px;
 }
 
 /* =========================================

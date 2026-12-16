@@ -16,12 +16,14 @@ Este documento é o manual do dia a dia do Catálogo Happy Kids. Para entender o
 | Estado e paginação do catálogo                          | `js/catalogo.js`                                          |
 | Eventos e ligação entre os módulos                      | `js/coordenador.js`                                       |
 | Favoritos salvos no navegador                           | `js/storage.js`                                           |
+| Aviso inicial e explicação dos favoritos                | `js/aviso-favoritos.js` e `css/dialog-favorite.css`       |
 | Abertura e fechamento de dialogs                        | `js/modais.js`                                            |
 | Galeria e gestos das imagens                            | `js/ui.js`, `js/gestos.js` e `js/visualizador-imagens.js` |
 | Telefones, Supabase ou bucket                           | `js/config.js`                                            |
 | Mensagem enviada ao WhatsApp                            | `js/whatsapp.js`                                          |
 | Mensagens rotativas do topo                             | `js/banner.js`                                            |
 | Logo, fundo ou favicon                                  | pasta `imagens/`                                          |
+| Página independente “Voltaremos em breve”               | pasta `moment/`                                           |
 
 ## 2. Rodar e conferir o projeto
 
@@ -67,27 +69,27 @@ Faça a alteração na tabela `produtos` do Supabase. Confira estes pontos:
 3. `preco` é um número maior ou igual a zero.
 4. `estoque` está como `true` para o produto aparecer.
 5. `descricao`, `marca`, `genero`, `categoria` e `subcategorias` usam os valores comerciais adotados. A lista de subcategorias pode ficar vazia.
-6. `termos_busca` contém palavras úteis que o cliente pode digitar.
+6. `busca_normalizada` contém o conteúdo pesquisável em minúsculas, sem acentos e com as palavras delimitadas por espaços.
 7. `destaque` possui a prioridade desejada ou está vazio.
 8. `mais_vendido` está marcado somente quando o produto deve aparecer no carrossel.
 
-Exemplo de conteúdo para `termos_busca`:
+Exemplo de conteúdo de `busca_normalizada`:
 
-```text
-bicicleta infantil bike aro passeio menina rosa presente
+```json
+" bicicleta infantil bike aro passeio menina rosa presente "
 ```
 
-A busca faz comparação parcial e não depende apenas do nome. Inclua sinônimos úteis, mas evite uma lista enorme ou termos que não representam o produto.
+A busca exige que todas as palavras digitadas ocorram no conteúdo pesquisável, delimitadas por espaços. Confira também os espaços no início e no fim do campo. Inclua sinônimos úteis. A preparação dessa coluna no banco não está versionada neste repositório; não altere seu preenchimento ou eventuais campos auxiliares sem conferir a configuração do Supabase.
 
 ### Como funciona a ordem
 
-O catálogo e o carrossel usam a mesma regra:
+O catálogo usa esta regra:
 
 1. menor valor de `destaque` primeiro;
 2. valores vazios de `destaque` no final;
 3. em caso de empate, menor `codigo` primeiro.
 
-Como a ordem dos mais vendidos não é uma regra comercial importante atualmente, basta controlar a flag `mais_vendido`.
+O carrossel Mais vendidos usa `codigo` em ordem decrescente e até dez produtos com `estoque = true` e `mais_vendido = true`.
 
 ## 4. Adicionar imagens de produto
 
@@ -132,24 +134,24 @@ Para retirar, defina `mais_vendido = false`. Não apague o produto.
 O carrossel:
 
 - busca no máximo dez itens;
-- avança automaticamente a cada 6 segundos;
+- avança automaticamente a cada 3 segundos;
 - pausa no hover somente em computadores com mouse;
 - continua automático no celular;
 - não usa botão de pausar;
 - respeita a preferência de movimento reduzido do sistema;
 - fica oculto quando não há itens válidos.
 
-Para alterar os 6 segundos, mude `INTERVALO_AUTOMATICO` em `js/carrossel.js`. O valor é dado em milissegundos: `6000` equivale a 6 segundos.
+Para alterar os 3 segundos, mude `INTERVALO_AUTOMATICO` em `js/carrossel.js`. O valor é dado em milissegundos: `3000` equivale a 3 segundos.
 
 ## 6. Alterar busca, filtros e categorias
 
 ### Busca
 
-A consulta está em `buscarProdutosPorNome`, dentro de `js/api.js`, e pesquisa a coluna `termos_busca`. O texto é tratado para impedir que `%`, `_` e barra invertida funcionem como curingas involuntários.
+A consulta está em `buscarProdutosPorNome`, dentro de `js/api.js`, e pesquisa a coluna `busca_normalizada`. O texto digitado é convertido para minúsculas, sem acentos; pontuação e curingas fornecidos pelo usuário viram separadores. Cada palavra é pesquisada entre espaços, e uma entrada sem palavras não consulta o banco.
 
 ### Filtro mágico
 
-As opções visíveis ficam no formulário `#form-filtro-magico` em `index.html`. Os valores enviados precisam combinar com o banco:
+O Filtro Mágico está preservado para uso futuro; seu acesso continua oculto pela regra `display: none` de `.cta`, em `css/cta.css`. O formulário `#form-filtro-magico` permanece em `index.html`. Os valores enviados precisam combinar com o banco:
 
 - `genero`: atualmente `ambos`, `menino` ou `menina`;
 - `marca`: comparação exata, inclusive espaços;
@@ -208,7 +210,7 @@ O aviso aparece depois da primeira adição bem-sucedida aos favoritos, tanto pe
 
 O aviso é mostrado para todos, sem tentar detectar navegação anônima. Não se repete enquanto o registro estiver salvo. Se esse registro não puder ser salvo, o controle em memória evita repetições na mesma página. Uma nova sessão anônima ou a exclusão dos dados do site permite que apareça novamente.
 
-O botão **Como seus favoritos são salvos**, no cabeçalho da lista, reabre o mesmo aviso a qualquer momento, inclusive com a lista vazia. Ao fechar, a lista é reaberta e o foco retorna ao botão, mantendo os itens, as quantidades e a rolagem. Consultar o aviso por esse botão também registra que ele já foi visto, evitando uma exibição automática repetida na próxima adição.
+O botão **Como seus favoritos são salvos**, no cabeçalho da lista, reabre o mesmo aviso a qualquer momento, inclusive com a lista vazia. A lista permanece aberta sob o aviso; ao fechar a explicação, o foco retorna ao botão, mantendo os itens, as quantidades e a rolagem. Consultar o aviso por esse botão também registra que ele já foi visto, evitando uma exibição automática repetida na próxima adição.
 
 Para testar o aviso de novo sem apagar os favoritos:
 
@@ -243,7 +245,7 @@ location.reload();
 
 ### A busca não encontra um produto
 
-1. Verifique se `termos_busca` está preenchido.
+1. Verifique se `busca_normalizada` está preenchida, sem acentos e com espaços delimitando as palavras.
 2. Inclua no campo a palavra que o cliente está digitando.
 3. Confirme que a policy permite ler o registro.
 4. Recarregue e teste novamente.

@@ -52,13 +52,6 @@
   opacity: 1;
 }
 
-/* Suporte de teste sem JS via CSS (:target) */
-.dialog-lojas:target {
-  display: block;
-  opacity: 1;
-  transform: scale(1);
-}
-
 /* Container Interno */
 .modal-lojas-container {
   display: flex;
@@ -161,21 +154,6 @@
 .icone-pin {
   color: var(--logo-laranja);
   font-size: 24px !important;
-}
-
-.tag-status {
-  font-family: var(--fonte-textos);
-  font-size: 10px;
-  font-weight: 800;
-  text-transform: uppercase;
-  padding: 2px 8px;
-  border-radius: 10px;
-  letter-spacing: 0.5px;
-}
-
-.status-aberto {
-  background-color: rgba(124, 188, 66, 0.15);
-  color: var(--logo-verde);
 }
 
 /* Endereço e Horários */

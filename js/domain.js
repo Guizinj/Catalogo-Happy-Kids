@@ -134,7 +134,3 @@ export function criarUrlImagem(urlBase, codigo, indice = 1) {
 
   return urlBase + encodeURIComponent(codigoNormalizado) + '_' + indiceNormalizado + '.webp';
 }
-
-export function escaparPadraoIlike(termo) {
-  return String(termo ?? '').replace(/([\\%_])/g, '\\$1');
-}

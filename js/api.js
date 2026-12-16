@@ -43,11 +43,11 @@ export async function buscarProdutosMaisVendidos(limite = 10) {
   const limiteNormalizado = Math.max(1, Number.parseInt(limite, 10) || 10);
 
   const consulta = supabase
-      .from('produtos')
-      .select(CAMPOS_PRODUTO_PUBLICOS)
-      .eq('estoque', true)
-      .eq('mais_vendido', true)
-      .order('codigo', {ascending: false});
+    .from('produtos')
+    .select(CAMPOS_PRODUTO_PUBLICOS)
+    .eq('estoque', true)
+    .eq('mais_vendido', true)
+    .order('codigo', { ascending: false });
 
   const { data, error } = await consulta.limit(limiteNormalizado);
 
@@ -71,10 +71,7 @@ export async function buscarProdutosPorNome(filtro, pagina = 0, limite = LIMITE_
     return { produtos: [], temMais: false };
   }
 
-  let consulta = supabase
-    .from('produtos')
-    .select(CAMPOS_PRODUTO_PUBLICOS)
-    .eq('estoque', true);
+  let consulta = supabase.from('produtos').select(CAMPOS_PRODUTO_PUBLICOS).eq('estoque', true);
 
   for (const palavra of termo.split(' ')) {
     consulta = consulta.ilike('busca_normalizada', `% ${palavra} %`);

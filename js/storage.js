@@ -63,7 +63,6 @@ export function alternarFavorito(produto) {
 
   if (!produtoNormalizado) {
     return {
-      listaAtualizada: obterFavoritos(),
       foiAdicionado: false,
       sucesso: false
     };
@@ -89,7 +88,6 @@ export function alternarFavorito(produto) {
   }
 
   return {
-    listaAtualizada: obterFavoritos(),
     foiAdicionado,
     sucesso
   };

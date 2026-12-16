@@ -149,10 +149,7 @@ export function configurarVisualizadorImagens({
 
   estado = {
     imagens,
-    indice:
-      indiceAtualizado >= 0
-        ? indiceAtualizado
-        : Math.max(0, indiceDaImagemPrincipal),
+    indice: indiceAtualizado >= 0 ? indiceAtualizado : Math.max(0, indiceDaImagemPrincipal),
     nomeProduto: String(nomeProduto || 'Imagem do produto'),
     aoTrocarImagem
   };
@@ -160,9 +157,7 @@ export function configurarVisualizadorImagens({
   botaoAbrir.disabled = imagens.length === 0;
   botaoAbrir.setAttribute(
     'aria-label',
-    imagens.length
-      ? `Ampliar imagens de ${estado.nomeProduto}`
-      : 'Imagem indisponível para ampliar'
+    imagens.length ? `Ampliar imagens de ${estado.nomeProduto}` : 'Imagem indisponível para ampliar'
   );
 
   registrarEventos(botaoAbrir);

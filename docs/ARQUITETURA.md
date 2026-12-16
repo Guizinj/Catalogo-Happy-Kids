@@ -10,6 +10,7 @@ Navegador
     ├── catalogo.js ── api.js ── Supabase Database: produtos
     ├── carrossel.js ─────────── seção Mais vendidos
     ├── storage.js ───────────── localStorage: happyKidsFavoritos
+    ├── aviso-favoritos.js ───── aviso inicial e acesso pelo cabeçalho dos favoritos
     ├── ui.js / modais.js / gestos.js / visualizador-imagens.js / banner.js ── DOM
     └── whatsapp.js ──────────── wa.me
 ```
@@ -28,6 +29,7 @@ Na inicialização, o catálogo principal, os favoritos atualizados e os mais ve
 | `catalogo.js`             | Manter modo, página, concorrência e retry                    | Conhecer elementos do HTML            |
 | `carrossel.js`            | Controlar setas, autoplay e pausa por hover                  | Buscar produtos ou criar cards        |
 | `storage.js`              | Validar e persistir favoritos no navegador                   | Consultar Supabase                    |
+| `aviso-favoritos.js`      | Controlar a exibição e a reabertura do aviso de favoritos    | Tentar detectar navegação anônima     |
 | `ui.js`                   | Criar elementos, preencher dialogs, toast e totais           | Inserir HTML externo sem validação    |
 | `modais.js`               | Abrir, fechar e restaurar foco dos dialogs                   | Aplicar regra de negócio              |
 | `gestos.js`               | Trocar imagens por gesto e clique                            | Consultar banco                       |
@@ -53,10 +55,10 @@ Na inicialização, o catálogo principal, os favoritos atualizados e os mais ve
 | `marca`             | texto            | Comparação exata no filtro mágico                              |
 | `categoria`         | texto            | Comparação exata na navegação por categoria                    |
 | `subcategorias`     | lista de textos  | Contém a subcategoria selecionada, quando houver               |
-| `termos_busca`      | texto            | Comparação parcial da busca, com curingas escapados            |
+| `busca_normalizada` | texto            | Palavras sem acentos, em minúsculas e separadas por espaços    |
 | `mais_vendido`      | booleano         | `true` inclui o produto no carrossel se também houver estoque  |
 
-`CAMPOS_PRODUTO_PUBLICOS`, em `domain.js`, define as colunas devolvidas ao navegador. `termos_busca`, `mais_vendido` e `subcategorias` participam dos filtros da consulta, mas não são selecionados porque não são necessários para renderizar os cards.
+`CAMPOS_PRODUTO_PUBLICOS`, em `domain.js`, define as colunas devolvidas ao navegador. `busca_normalizada`, `mais_vendido` e `subcategorias` participam dos filtros da consulta, mas não são selecionados porque não são necessários para renderizar os cards.
 
 Um registro com `codigo` inválido ou `preco` inválido é descartado pela normalização. Dados vindos do Supabase ou `localStorage` entram na interface por APIs DOM seguras, principalmente `textContent`.
 
@@ -122,7 +124,9 @@ Não adicione à tabela pública dados de clientes, pedidos, custo, margem, forn
 - O título muda conforme o modo ativo.
 - **Ver catálogo completo** aparece apenas em busca, filtro e categoria.
 
-A busca usa `termos_busca`, não apenas `nome`. O menu abre uma categoria sem consultar o banco; `Ver todos` filtra por `categoria` exata e inclui produtos sem subcategoria. Uma subcategoria selecionada adiciona a condição `subcategorias` contém o valor escolhido. Os filtros usam os atributos `data-categoria` e `data-subcategoria`, e ambos permanecem nos parâmetros do modo `categoria` durante a paginação.
+A busca usa `busca_normalizada`. A API converte o texto digitado para minúsculas, remove acentos e transforma pontuação em espaços. Cada palavra adiciona uma condição ILIKE delimitada por espaços; todas precisam ocorrer no conteúdo pesquisável. Uma entrada sem palavras não consulta o banco. O menu abre uma categoria sem consultar o banco; `Ver todos` filtra por `categoria` exata e inclui produtos sem subcategoria. Uma subcategoria selecionada adiciona a condição `subcategorias` contém o valor escolhido. Os filtros usam os atributos `data-categoria` e `data-subcategoria`, e ambos permanecem nos parâmetros do modo `categoria` durante a paginação.
+
+O Filtro Mágico permanece implementado para uso futuro. Seu acesso está oculto por `.cta { display: none; }`; essa decisão não deve ser confundida com código abandonado.
 
 ### Mais vendidos
 
@@ -130,7 +134,7 @@ A busca usa `termos_busca`, não apenas `nome`. O menu abre uma categoria sem co
 2. A ordenação continua sendo `destaque` crescente e depois `codigo` crescente.
 3. `ui.js` reaproveita o mesmo tipo de card do catálogo.
 4. Se a lista estiver vazia, a seção não é exibida.
-5. O carrossel avança um card a cada 6 segundos e volta ao início no final.
+5. O carrossel avança um card a cada 3 segundos e volta ao início no final.
 6. As setas permitem controle manual e reiniciam o intervalo.
 7. Em desktop com mouse, passar o cursor sobre a seção pausa o movimento.
 8. Em dispositivos touch, não existe pausa por hover.
@@ -204,7 +208,7 @@ Os dialogs usam `showModal()` e `close()`, permitindo que o navegador controle o
 - [ ] Produto sem estoque ou com flag falsa não aparece.
 - [ ] Seção fica oculta quando a consulta retorna lista vazia.
 - [ ] Setas avançam e retornam circularmente.
-- [ ] Autoplay ocorre em cerca de 6 segundos.
+- [ ] Autoplay ocorre em cerca de 3 segundos.
 - [ ] Hover pausa apenas em desktop com mouse.
 - [ ] Touch continua navegável e `prefers-reduced-motion` desativa autoplay.
 

@@ -6,8 +6,8 @@ Catálogo público de brinquedos da Happy Kids. O cliente pode navegar pelos pro
 
 - Catálogo paginado de produtos em estoque, ordenado por `destaque` e `codigo`.
 - Título contextual: **Destaques**, resultado da busca, resultado do filtro ou categoria escolhida.
-- Busca pelo conteúdo da coluna `termos_busca`.
-- Filtro de presentes por idade, gênero e marca.
+- Busca por palavras na coluna `busca_normalizada`, com normalização de acentos e pontuação.
+- Filtro de presentes por idade, gênero e marca, preservado para uso futuro com acesso oculto.
 - Navegação por categorias comerciais e subcategorias em menu expansível.
 - Banner horizontal de Dia das Crianças no desktop e carrossel de artes no celular, com navegação por toque e rotação automática.
 - Carrossel horizontal de **Mais vendidos**, alimentado pela coluna booleana `mais_vendido`.
@@ -19,9 +19,9 @@ Catálogo público de brinquedos da Happy Kids. O cliente pode navegar pelos pro
 
 O botão **Ver catálogo completo** começa oculto. Ele aparece somente depois de uma busca, filtro ou seleção de categoria, permitindo desfazer a consulta ativa.
 
-As três artes originais estão em `imagens/arte 1.png` até `imagens/arte 3.png`. O carrossel usa versões em resolução integral, de `imagens/destaque-1-hq.jpg` até `imagens/destaque-3-hq.jpg`. Ao trocar uma arte, atualize sua versão exibida e o texto alternativo no `index.html`.
+O carrossel usa as artes de `imagens/destaque-1-hq.jpg` até `imagens/destaque-3-hq.jpg`. Ao trocar uma arte, atualize o arquivo exibido e o texto alternativo no `index.html`.
 
-O banner do desktop usa `imagens/banner-desktop-hq.jpg`, derivado de `imagens/banner.png` na resolução integral. Clique nele para ir ao catálogo. Ao trocar o banner, atualize a versão exibida e seu texto alternativo no `index.html`.
+O banner do desktop usa `imagens/banner-desktop-hq.jpg`. Clique nele para ir ao catálogo. Ao trocar o banner, atualize o arquivo e seu texto alternativo no `index.html`.
 
 ## Tecnologias
 
@@ -56,6 +56,7 @@ Catalogo Happy Kids/
 │   ├── carrossel.js             Movimento do carrossel Mais vendidos
 │   ├── destaques.js             Movimento do carrossel de artes
 │   ├── storage.js               Favoritos no localStorage
+│   ├── aviso-favoritos.js       Aviso inicial e explicação sobre os favoritos
 │   ├── ui.js                    Renderização e feedback visual
 │   ├── modais.js                Abertura e fechamento dos dialogs
 │   ├── gestos.js                Gestos da galeria do produto
@@ -64,6 +65,7 @@ Catalogo Happy Kids/
 │   ├── whatsapp.js              Links e mensagem de consulta
 │   └── coordenador.js           Inicialização e ligação dos fluxos
 ├── tests/domain.test.js         Testes das funções puras
+├── moment/                     Página independente “Voltaremos em breve”
 ├── docs/ARQUITETURA.md          Contratos e funcionamento técnico
 ├── docs/GUIA-DE-MANUTENCAO.md   Receitas práticas e solução de problemas
 ├── .editorconfig                Recuo, UTF-8 e finais de linha nos editores
@@ -122,10 +124,10 @@ A tabela pública `produtos` precisa manter estes campos:
 | `marca`             | texto            | Filtro de marca                             |
 | `categoria`         | texto            | Navegação por categoria                     |
 | `subcategorias`     | lista de textos  | Filtro opcional dentro da categoria         |
-| `termos_busca`      | texto            | Conteúdo pesquisável pelo cliente           |
+| `busca_normalizada` | texto            | Palavras normalizadas pesquisadas pela API  |
 | `mais_vendido`      | booleano         | Inclui o item no carrossel quando `true`    |
 
-`termos_busca` e `mais_vendido` são usados como filtros da consulta, mas não são enviados para a interface. Consulte os detalhes e as regras de segurança em [docs/ARQUITETURA.md](docs/ARQUITETURA.md).
+`busca_normalizada`, `subcategorias` e `mais_vendido` são usados como filtros da consulta, mas não são enviados para a interface. Consulte os detalhes e as regras de segurança em [docs/ARQUITETURA.md](docs/ARQUITETURA.md).
 
 ## Imagens dos produtos
 
@@ -191,3 +193,15 @@ Confira o domínio publicado, pois DNS, HTTPS e cabeçalhos dependem da hospedag
 - [Guia prático de manutenção](docs/GUIA-DE-MANUTENCAO.md)
 
 Ao alterar contrato de dados, regra comercial, configuração ou fluxo da interface, atualize também a documentação correspondente.
+
+## O que deve permanecer no projeto
+
+| Parte                                                                                   | Finalidade                                                                                          |
+| --------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------- |
+| `index.html`, `css/`, `js/`, `imagens/` e `sitemap.xml`                                 | Catálogo público e recursos usados por ele                                                          |
+| `moment/`                                                                               | Página de manutenção preservada para uso futuro, com recursos próprios para publicação independente |
+| Filtro Mágico em `index.html`, `css/cta.css`, `css/dialog-magic.css` e módulos JS       | Recurso reservado; o acesso continua oculto em `.cta`                                               |
+| `tests/`, `docs/`, `README.md`, `package.json` e `package-lock.json`                    | Verificação, manutenção e instalação reproduzível das ferramentas                                   |
+| `.editorconfig`, `.gitattributes`, `.gitignore`, configurações do Prettier e `.vscode/` | Configurações do repositório e do ambiente local                                                    |
+
+`node_modules/` é gerado pelo npm e contém a ferramenta de formatação instalada. Não faz parte do site publicado. Capturas, perfis de navegador, patches antigos e cópias temporárias de páginas não são necessários na pasta do projeto.

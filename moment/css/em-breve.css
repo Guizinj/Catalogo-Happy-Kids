@@ -57,13 +57,6 @@ body {
   height: auto;
   margin: 0 auto;
 }
-.brand > span {
-  display: block;
-  margin-top: 13px;
-  font-size: 13px;
-  color: #64736a;
-  font-weight: 700;
-}
 main {
   flex: 1;
   display: grid;
@@ -160,11 +153,6 @@ h1 > span {
   width: 20px;
   height: 20px;
   flex-shrink: 0;
-}
-.instagram-button > span[aria-hidden] {
-  margin-left: 8px;
-  font-size: 21px;
-  line-height: 1;
 }
 .instagram-button:hover {
   background: #df5900;
@@ -270,9 +258,6 @@ footer span {
   .brand img {
     width: 230px;
     max-width: 75vw;
-  }
-  .brand > span {
-    font-size: 11px;
   }
   main {
     padding: 4px 16px 24px;

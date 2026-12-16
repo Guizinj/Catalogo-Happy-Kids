@@ -21,7 +21,7 @@ export function criarControladorAvisoFavoritos() {
     const lista = document.getElementById('dialog-favorite');
     if (!lista?.open || modal.open) return;
 
-    // Mantém apenas um dialog aberto e preserva a lista e sua rolagem.
+    // Preserva a lista e sua rolagem enquanto o aviso é consultado.
     abrirAviso(() => {
       if (!lista.open) lista.showModal();
       botaoSobre.focus({ preventScroll: true });

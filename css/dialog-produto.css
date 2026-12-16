@@ -509,11 +509,6 @@
   backdrop-filter: none;
 }
 
-.btn-fechar-visualizador:hover {
-  background: rgba(255, 255, 255, 0.1);
-  transform: none;
-}
-
 .btn-fechar-visualizador:hover,
 .btn-navegar-imagem:hover {
   background: var(--logo-laranja);
@@ -549,10 +544,10 @@
 }
 
 #visualizador-imagem {
-  width: 520px !important;
-  height: 520px !important;
-  max-width: 70vw !important;
-  max-height: 65vh !important;
+  width: 520px;
+  height: 520px;
+  max-width: 70vw;
+  max-height: 65vh;
   object-fit: contain;
   filter: drop-shadow(0 20px 34px rgba(0, 0, 0, 0.34));
   cursor: default;
@@ -613,10 +608,10 @@
   }
 
   #visualizador-imagem {
-    width: 320px !important;
-    height: 320px !important;
-    max-width: 75vw !important;
-    max-height: 52vh !important;
+    width: 320px;
+    height: 320px;
+    max-width: 75vw;
+    max-height: 52vh;
   }
 
   .btn-navegar-imagem {
