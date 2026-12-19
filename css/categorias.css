@@ -159,7 +159,6 @@
 .categoria-card:focus-visible,
 .categorias-controles button:focus-visible {
   outline: 3px solid var(--logo-azul);
-  outline-offset: 2px;
 }
 
 @media (max-width: 760px) {

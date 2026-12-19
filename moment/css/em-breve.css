@@ -167,7 +167,6 @@ h1 > span {
 }
 .instagram-button:focus-visible {
   outline: 3px solid #254943;
-  outline-offset: 7px;
 }
 .instagram-handle {
   display: block;

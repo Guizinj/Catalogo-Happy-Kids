@@ -43,7 +43,6 @@ input:focus-visible,
 select:focus-visible,
 summary:focus-visible {
   outline: 1px solid transparent;
-  outline-offset: 0px;
 }
 
 ul,

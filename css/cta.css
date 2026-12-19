@@ -87,7 +87,6 @@
 
 .cta .btn-cta:focus-visible {
   outline: 3px solid rgba(36, 177, 161, 0.4);
-  outline-offset: 3px;
 }
 
 .cta .btn-cta .material-symbols-outlined {

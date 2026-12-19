@@ -253,7 +253,6 @@
 .estado-catalogo-busca:focus-visible,
 .estado-catalogo-explorar:focus-visible {
   outline: 3px solid #24b1a1;
-  outline-offset: 3px;
 }
 
 @media (max-width: 640px) {

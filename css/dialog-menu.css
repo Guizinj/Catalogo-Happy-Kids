@@ -196,7 +196,6 @@
 .btn-alternar-categoria:focus-visible,
 .btn-filtrar-categoria:focus-visible {
   outline: 2px solid var(--logo-laranja);
-  outline-offset: -2px;
 }
 
 .categoria-info {

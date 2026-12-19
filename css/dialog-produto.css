@@ -141,7 +141,6 @@
 
 .imagem-principal:focus-visible {
   outline: 3px solid color-mix(in srgb, var(--logo-laranja) 75%, white);
-  outline-offset: 3px;
 }
 
 .imagem-principal:disabled {
@@ -420,7 +419,6 @@
 .btn-favoritar-modal:focus-visible,
 .btn-consultar-modal:focus-visible {
   outline: 3px solid var(--logo-azul);
-  outline-offset: 2px;
 }
 
 @media (min-width: 768px) {
@@ -518,7 +516,6 @@
 .btn-fechar-visualizador:focus-visible,
 .btn-navegar-imagem:focus-visible {
   outline: 3px solid #ffffff;
-  outline-offset: 3px;
 }
 
 .visualizador-imagens-palco {

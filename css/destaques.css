@@ -19,7 +19,6 @@
 
   .banner-desktop a:focus-visible {
     outline: 3px solid var(--logo-azul);
-    outline-offset: 4px;
   }
 
   .banner-desktop img {
@@ -103,7 +102,6 @@
 .destaques-seta:focus-visible,
 .destaques-pontos button:focus-visible {
   outline: 3px solid var(--logo-azul);
-  outline-offset: 3px;
 }
 
 .destaques-anterior {

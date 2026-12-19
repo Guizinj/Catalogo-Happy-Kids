@@ -100,7 +100,6 @@
 
 .dialog-magic > .modal > .btn-icon-close:focus-visible {
   outline: 3px solid color-mix(in srgb, var(--logo-azul) 40%, transparent);
-  outline-offset: 2px;
 }
 
 .dialog-magic .modal-filtro-magico {
@@ -217,7 +216,6 @@
 
 .dialog-magic .botao-buscar:focus-visible {
   outline: 3px solid color-mix(in srgb, var(--logo-azul) 38%, transparent);
-  outline-offset: 3px;
 }
 
 @media (max-width: 480px) {
