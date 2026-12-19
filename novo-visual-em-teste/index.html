@@ -1,0 +1,379 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, interactive-widget=resizes-content"
+    />
+    <meta name="robots" content="noindex, nofollow" />
+    <meta name="theme-color" content="#faf9f6" />
+    <meta
+      name="description"
+      content="Catálogo de brinquedos Happy Kids. Veja preços, salve favoritos e consulte nossas lojas pelo WhatsApp."
+    />
+    <title>Happy Kids Brinquedos · Catálogo em teste</title>
+    <link rel="icon" type="image/png" href="../imagens/favicon.png" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600&family=Nunito:wght@400;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="css/visual.css" />
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.111.0"></script>
+  </head>
+  <body>
+    <a class="skip-link" href="#conteudo">Pular para o conteúdo</a>
+    <svg class="icon-library" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+      <symbol id="i-search" viewBox="0 0 24 24">
+        <circle cx="10.5" cy="10.5" r="6.5" />
+        <path d="m16 16 5 5" />
+      </symbol>
+      <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16" /></symbol>
+      <symbol id="i-filter" viewBox="0 0 24 24">
+        <path d="M3 6h7m4 0h7M3 18h3m4 0h11" />
+        <circle cx="12" cy="6" r="2" />
+        <circle cx="8" cy="18" r="2" />
+      </symbol>
+      <symbol id="i-heart" viewBox="0 0 24 24">
+        <path
+          d="M20.8 4.6a5.4 5.4 0 0 0-7.6 0L12 5.8l-1.2-1.2a5.4 5.4 0 0 0-7.6 7.6L12 21l8.8-8.8a5.4 5.4 0 0 0 0-7.6Z"
+        />
+      </symbol>
+      <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M4 12h15m-6-6 6 6-6 6" /></symbol>
+      <symbol id="i-chevron" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7" /></symbol>
+      <symbol id="i-pin" viewBox="0 0 24 24">
+        <path d="M20 10c0 6-8 11-8 11S4 16 4 10a8 8 0 1 1 16 0Z" />
+        <circle cx="12" cy="10" r="2.5" />
+      </symbol>
+      <symbol id="i-chat" viewBox="0 0 24 24">
+        <path d="M21 11.5a9 9 0 0 1-13.3 7.9L3 21l1.5-4.8A9 9 0 1 1 21 11.5Z" />
+        <path d="M8 7.5c.5 4 3 6.5 7.5 8l1.5-2-3-1.5-1 1c-1.5-.5-2.5-1.5-3-3l1-1L9.5 6Z" />
+      </symbol>
+      <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14" /></symbol>
+      <symbol id="i-minus" viewBox="0 0 24 24"><path d="M5 12h14" /></symbol>
+      <symbol id="i-close" viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6" /></symbol>
+      <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12 4 4L19 6" /></symbol>
+      <symbol id="i-clock" viewBox="0 0 24 24">
+        <circle cx="12" cy="12" r="9" />
+        <path d="M12 7v5l3 2" />
+      </symbol>
+      <symbol id="i-sun" viewBox="0 0 24 24">
+        <circle cx="12" cy="12" r="4" />
+        <path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5" />
+      </symbol>
+      <symbol id="i-cube" viewBox="0 0 24 24">
+        <path d="m12 3 9 5-9 5-9-5 9-5Zm9 5v10l-9 5-9-5V8m9 5v10M7 5.8l9 5" />
+      </symbol>
+      <symbol id="i-care" viewBox="0 0 24 24">
+        <path
+          d="m9 3 4-1 1 4-4 1-1-4Zm1 4-4 5a4 4 0 0 0 .5 5.5l3 3a4 4 0 0 0 5.5 0l6-6-7-8m-7 8 7 7m-3-10 3 3m-6 0 3 3"
+        />
+      </symbol>
+      <symbol id="i-baby" viewBox="0 0 24 24">
+        <circle cx="12" cy="13" r="8" />
+        <path d="M10 5c-2-5 6-4 4-1M8 12h.01M16 12h.01M9 16c2 2 4 2 6 0" />
+      </symbol>
+      <symbol id="i-teddy" viewBox="0 0 24 24">
+        <path d="M6 7a3 3 0 1 1 3-4m6 0a3 3 0 1 1 3 4" />
+        <circle cx="12" cy="13" r="8" />
+        <path d="M8 11h.01M16 11h.01" />
+        <ellipse cx="12" cy="15" rx="3" ry="2" />
+        <path d="M12 14v2" />
+      </symbol>
+      <symbol id="i-car" viewBox="0 0 24 24">
+        <path d="M3 17V9h3l3-5h7l3 5h2v8M3 9h18M9 4v5m7-5 1 5M7 17h10" />
+        <circle cx="5" cy="17" r="2" />
+        <circle cx="19" cy="17" r="2" />
+      </symbol>
+      <symbol id="i-palette" viewBox="0 0 24 24">
+        <path
+          d="M12 3a9 9 0 1 0 0 18h1a2 2 0 0 0 1-3.7 1.5 1.5 0 0 1 1-2.8h3A3 3 0 0 0 21 12a9 9 0 0 0-9-9Z"
+        />
+        <path d="M7 10h.01M10 6h.01M15 7h.01M6 15h.01" />
+      </symbol>
+      <symbol id="i-crown" viewBox="0 0 24 24">
+        <path d="m3 6 5 5 4-7 4 7 5-5-2 13H5L3 6Zm2 10h14" />
+      </symbol>
+      <symbol id="i-dice" viewBox="0 0 24 24">
+        <rect x="4" y="4" width="16" height="16" rx="3" />
+        <path d="M8 8h.01M16 8h.01M12 12h.01M8 16h.01M16 16h.01" />
+      </symbol>
+      <symbol id="i-bike" viewBox="0 0 24 24">
+        <circle cx="5.5" cy="16.5" r="4.5" />
+        <circle cx="18.5" cy="16.5" r="4.5" />
+        <path d="m5.5 16.5 5-9 4 9h-9L9 11h8M8 7h4m4-3h3l-1 5 1 7" />
+      </symbol>
+      <symbol id="i-info" viewBox="0 0 24 24">
+        <circle cx="12" cy="12" r="9" />
+        <path d="M12 11v6M12 7h.01" />
+      </symbol>
+    </svg>
+
+    <div class="preview-bar">
+      <div class="container">
+        <span><span class="status-dot"></span> Novo visual · em teste</span
+        ><a href="../index.html">Ver catálogo atual <span aria-hidden="true">↗</span></a>
+      </div>
+    </div>
+    <header class="site-header">
+      <div class="header-main container">
+        <button
+          type="button"
+          id="abrir-menu"
+          class="icon-button menu-trigger"
+          aria-label="Abrir menu"
+          aria-haspopup="dialog"
+          aria-controls="painel-menu"
+        >
+          <svg class="icon" aria-hidden="true"><use href="#i-menu" /></svg>
+        </button>
+        <a class="brand" href="#/" aria-label="Happy Kids, início"
+          ><img
+            src="../imagens/logoteste.png"
+            width="2064"
+            height="504"
+            alt="Happy Kids Brinquedos"
+        /></a>
+        <form id="busca-header" class="header-search" role="search">
+          <label class="sr-only" for="termo-busca">Buscar brinquedos</label>
+          <input
+            id="termo-busca"
+            name="busca"
+            type="search"
+            placeholder="Buscar brinquedos"
+            maxlength="150"
+            autocomplete="off"
+          />
+          <button type="submit" aria-label="Buscar brinquedos">
+            <svg class="icon" aria-hidden="true"><use href="#i-search" /></svg>
+          </button>
+        </form>
+        <div class="header-actions">
+          <a
+            class="header-favorites"
+            href="#/favoritos"
+            id="link-favoritos"
+            aria-label="Meus favoritos"
+            data-abrir-favoritos
+            aria-haspopup="dialog"
+            aria-controls="painel-favoritos"
+          >
+            <span class="favorite-icon"
+              ><svg class="icon" aria-hidden="true"><use href="#i-heart" /></svg
+              ><span id="contador-favoritos" class="favorite-count" hidden>0</span></span
+            >
+            <span class="desktop-label">Meus favoritos</span>
+          </a>
+          <a
+            class="header-contact"
+            data-whatsapp="principal"
+            aria-label="Conversar com a loja pelo WhatsApp"
+            ><svg class="icon" aria-hidden="true"><use href="#i-chat" /></svg
+            ><span class="desktop-label">Fale com a loja</span></a
+          >
+        </div>
+      </div>
+      <div class="navigation-line">
+        <nav class="container main-nav" aria-label="Navegação principal">
+          <a href="#/" data-nav="inicio">Início</a>
+          <a href="#/catalogo" data-nav="catalogo">Todos os brinquedos</a>
+          <details class="categories-menu" id="menu-categorias">
+            <summary>
+              Categorias <svg class="icon" aria-hidden="true"><use href="#i-chevron" /></svg>
+            </summary>
+            <div id="atalhos-categorias" class="categories-popover"></div>
+          </details>
+          <a href="#/lojas" data-nav="lojas">Nossas lojas</a>
+          <a href="#/ajuda" data-nav="ajuda">Como funciona</a>
+          <span class="nav-location"
+            ><svg class="icon" aria-hidden="true"><use href="#i-pin" /></svg> Caruaru e
+            Garanhuns</span
+          >
+        </nav>
+      </div>
+    </header>
+
+    <main id="conteudo" tabindex="-1">
+      <div class="container initial-loading" role="status">
+        <h1>Carregando catálogo…</h1>
+        <p>Aguarde enquanto buscamos os produtos.</p>
+      </div>
+    </main>
+    <p id="status-pagina" class="sr-only" role="status" aria-live="polite"></p>
+
+    <footer class="site-footer">
+      <div class="container footer-grid">
+        <div class="footer-brand">
+          <a href="#/" aria-label="Happy Kids, início"
+            ><img
+              src="../imagens/logoteste.png"
+              width="2064"
+              height="504"
+              alt="Happy Kids Brinquedos"
+          /></a>
+          <p>Brinquedos em Caruaru e Garanhuns. Atendimento pelo WhatsApp.</p>
+          <div class="brand-colors" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+        </div>
+        <div>
+          <h2>Catálogo</h2>
+          <a href="#/catalogo">Todos os brinquedos</a
+          ><a href="#/catalogo?selecao=mais-vendidos">Mais vendidos</a
+          ><a href="#/favoritos" data-abrir-favoritos>Meus favoritos</a>
+        </div>
+        <div>
+          <h2>Lojas</h2>
+          <a href="#/lojas">Loja de Caruaru</a><a href="#/lojas">Loja de Garanhuns</a
+          ><a href="#/ajuda">Como consultar e escolher</a>
+        </div>
+        <div>
+          <h2>Atendimento</h2>
+          <a data-whatsapp="principal">WhatsApp · Caruaru <span aria-hidden="true">↗</span></a
+          ><a data-whatsapp="filialGaranhuns"
+            >WhatsApp · Garanhuns <span aria-hidden="true">↗</span></a
+          ><a
+            href="https://www.instagram.com/happykidsbrinquedos"
+            target="_blank"
+            rel="noopener noreferrer"
+            >Nosso Instagram <span aria-hidden="true">↗</span></a
+          >
+        </div>
+      </div>
+      <div class="container footer-bottom">
+        <span>Happy Kids Brinquedos</span
+        ><span>Escolha no catálogo. Combine com a loja pelo WhatsApp.</span>
+      </div>
+    </footer>
+
+    <dialog id="painel-menu" class="drawer drawer-left" aria-labelledby="titulo-menu">
+      <header class="drawer-header">
+        <h2 id="titulo-menu">Menu</h2>
+        <button type="button" class="icon-button" data-fechar-painel aria-label="Fechar menu">
+          <svg class="icon" aria-hidden="true"><use href="#i-close" /></svg>
+        </button>
+      </header>
+      <div class="drawer-body menu-body">
+        <nav class="menu-links" aria-label="Menu principal">
+          <a href="#/">Início</a><a href="#/catalogo" data-ir-produtos>Todos os brinquedos</a
+          ><a href="#/catalogo?selecao=mais-vendidos" data-ir-produtos>Mais vendidos</a>
+        </nav>
+        <section class="menu-categories" aria-labelledby="titulo-categorias-menu">
+          <h3 id="titulo-categorias-menu">Categorias</h3>
+          <div id="categorias-menu-mobile"></div>
+        </section>
+        <nav class="menu-links menu-secondary" aria-label="Informações da loja">
+          <a href="#/lojas">Nossas lojas</a><a href="#/ajuda">Como funciona</a>
+        </nav>
+      </div>
+      <footer class="drawer-footer">
+        <a class="button button-dark" data-whatsapp="principal"
+          ><svg class="icon" aria-hidden="true"><use href="#i-chat" /></svg>Fale com a loja</a
+        >
+      </footer>
+    </dialog>
+    <dialog
+      id="painel-favoritos"
+      class="drawer drawer-right favorites-drawer"
+      aria-labelledby="titulo-painel-favoritos"
+    >
+      <header class="drawer-header">
+        <div>
+          <h2 id="titulo-painel-favoritos">Meus favoritos</h2>
+          <p id="quantidade-favoritos"></p>
+        </div>
+        <button type="button" class="icon-button" data-fechar-painel aria-label="Fechar favoritos">
+          <svg class="icon" aria-hidden="true"><use href="#i-close" /></svg>
+        </button>
+      </header>
+      <button
+        type="button"
+        class="drawer-note"
+        data-abrir-aviso
+        aria-haspopup="dialog"
+        aria-controls="aviso-favoritos"
+      >
+        <svg class="icon" aria-hidden="true"><use href="#i-info" /></svg>Como seus favoritos são
+        salvos
+      </button>
+      <section class="drawer-body" id="lista-favoritos" aria-label="Brinquedos favoritos"></section>
+      <footer class="drawer-footer" id="resumo-favoritos">
+        <div class="drawer-total">
+          <span>Total estimado</span><strong id="total-favoritos">R$ 0,00</strong>
+        </div>
+        <a
+          id="consultar-favoritos"
+          class="button button-primary"
+          target="_blank"
+          rel="noopener noreferrer"
+          ><svg class="icon" aria-hidden="true"><use href="#i-chat" /></svg>Finalizar pedido</a
+        >
+        <p>Valores e disponibilidade confirmados pela loja.</p>
+      </footer>
+    </dialog>
+    <dialog
+      id="painel-filtros"
+      class="drawer drawer-right filters-drawer"
+      aria-labelledby="titulo-filtros"
+    >
+      <header class="drawer-header">
+        <h2 id="titulo-filtros">Filtrar brinquedos</h2>
+        <button type="button" class="icon-button" data-fechar-painel aria-label="Fechar filtros">
+          <svg class="icon" aria-hidden="true"><use href="#i-close" /></svg>
+        </button>
+      </header>
+      <div id="conteudo-filtros" class="filter-drawer-content"></div>
+    </dialog>
+    <dialog id="aviso-favoritos" class="notice-dialog" aria-labelledby="titulo-aviso">
+      <button
+        type="button"
+        class="icon-button notice-close"
+        data-fechar-aviso
+        aria-label="Fechar aviso"
+      >
+        <svg class="icon" aria-hidden="true"><use href="#i-close" /></svg>
+      </button>
+      <span class="notice-symbol"
+        ><svg class="icon" aria-hidden="true"><use href="#i-heart" /></svg
+      ></span>
+      <h2 id="titulo-aviso">Sobre os favoritos</h2>
+      <p>
+        Seus favoritos ficam neste navegador. Para encontrá-los depois, use uma aba normal. No modo
+        anônimo, a lista é apagada ao encerrar a sessão anônima.
+      </p>
+      <button type="button" class="button button-primary" data-fechar-aviso autofocus>
+        Entendi
+      </button>
+    </dialog>
+    <dialog id="galeria-ampliada" class="zoom-dialog" aria-label="Imagem ampliada do brinquedo">
+      <button
+        type="button"
+        id="fechar-galeria"
+        class="icon-button zoom-close"
+        aria-label="Fechar imagem ampliada"
+      >
+        <svg class="icon" aria-hidden="true"><use href="#i-close" /></svg>
+      </button>
+      <button
+        type="button"
+        id="imagem-anterior"
+        class="icon-button zoom-previous"
+        aria-label="Imagem anterior"
+      >
+        <svg class="icon" aria-hidden="true"><use href="#i-chevron" /></svg>
+      </button>
+      <img id="imagem-ampliada" alt="" />
+      <button
+        type="button"
+        id="imagem-seguinte"
+        class="icon-button zoom-next"
+        aria-label="Próxima imagem"
+      >
+        <svg class="icon" aria-hidden="true"><use href="#i-chevron" /></svg>
+      </button>
+      <p id="contador-galeria" aria-live="polite"></p>
+    </dialog>
+    <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+    <script type="module" src="js/iniciar.js"></script>
+  </body>
+</html>

@@ -5,7 +5,10 @@
   "type": "module",
   "scripts": {
     "test": "node --test tests/domain.test.js",
-    "check": "node --check js/config.js && node --check js/domain.js && node --check js/api.js && node --check js/catalogo.js && node --check js/storage.js && node --check js/aviso-favoritos.js && node --check js/whatsapp.js && node --check js/ui.js && node --check js/modais.js && node --check js/gestos.js && node --check js/visualizador-imagens.js && node --check js/banner.js && node --check js/carrossel.js && node --check js/destaques.js && node --check js/coordenador.js",
+    "check": "node --check js/config.js && node --check js/domain.js && node --check js/api.js && node --check js/catalogo.js && node --check js/storage.js && node --check js/aviso-favoritos.js && node --check js/whatsapp.js && node --check js/ui.js && node --check js/modais.js && node --check js/gestos.js && node --check js/visualizador-imagens.js && node --check js/banner.js && node --check js/carrossel.js && node --check js/destaques.js && node --check js/coordenador.js && node --check scripts/preparar-deploy.js",
+    "deploy:prepare": "node scripts/preparar-deploy.js",
+    "check:visual": "node --check novo-visual-em-teste/js/iniciar.js && node --check novo-visual-em-teste/js/app.js && node --check novo-visual-em-teste/js/dados.js && node --check novo-visual-em-teste/js/favoritos.js && node --check novo-visual-em-teste/js/interface.js && node --check novo-visual-em-teste/js/catalogo.js && node --check novo-visual-em-teste/js/filtros.js && node --check novo-visual-em-teste/js/mensagens.js",
+    "test:visual": "node --test novo-visual-em-teste/tests/*.test.js",
     "format": "prettier --write . --ignore-unknown",
     "format:check": "prettier --check . --ignore-unknown"
   },

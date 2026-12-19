@@ -4,6 +4,18 @@ Catálogo público de brinquedos da Happy Kids. O cliente pode navegar pelos pro
 
 ## O que o projeto oferece
 
+A versão paralela em [novo-visual-em-teste/](novo-visual-em-teste/README.md) explora uma nova apresentação com navegação por páginas. Ela compartilha os produtos e recursos públicos, usa favoritos próprios e fica fora do deploy do catálogo atual.
+
+| Área                                                     | Uso                                                                                                                        |
+| -------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------- |
+| `index.html`, `css/`, `js/`, `imagens/`                  | Fontes do catálogo atual e recursos compartilhados pela prévia.                                                            |
+| `novo-visual-em-teste/`                                  | Nova apresentação, com instruções e testes próprios.                                                                       |
+| `moment/`                                                | Página independente “Voltaremos em breve”, mantida para uso futuro.                                                        |
+| `deploy/`                                                | Pacote gerado do catálogo atual; atualize as fontes e rode `npm.cmd run deploy:prepare`, sem editar as cópias diretamente. |
+| `tests/`, `scripts/`, `docs/` e arquivos de configuração | Testes, preparação do deploy e manutenção do projeto.                                                                      |
+
+O Filtro Mágico permanece preservado com acesso oculto. Dependências de desenvolvimento e documentação não entram no pacote de deploy.
+
 - Catálogo paginado de produtos em estoque, ordenado por `destaque` e `codigo`.
 - Título contextual: **Destaques**, resultado da busca, resultado do filtro ou categoria escolhida.
 - Busca por palavras na coluna `busca_normalizada`, com normalização de acentos e pontuação.
@@ -33,7 +45,7 @@ O banner do desktop usa `imagens/banner-desktop-hq.jpg`. Clique nele para ir ao 
 - Node.js apenas para testes, validação de sintaxe e formatação.
 - Prettier `3.6.2` como dependência de desenvolvimento.
 
-Não existe etapa de build: a hospedagem entrega os arquivos estáticos da raiz diretamente ao navegador. Edite `index.html`, `css/`, `js/` e `imagens/` nesta pasta; não há uma cópia gerada em outro diretório. Use Node.js 22 ou superior apenas para as ferramentas de desenvolvimento.
+Não existe compilação: a hospedagem entrega os arquivos estáticos diretamente ao navegador. Edite as fontes `index.html`, `css/`, `js/` e `imagens/` da raiz. O comando `deploy:prepare` copia esses arquivos para a pasta de publicação; a prévia visual permanece separada. Use Node.js 22 ou superior apenas para as ferramentas de desenvolvimento.
 
 ## Estrutura do projeto
 
@@ -66,6 +78,9 @@ Catalogo Happy Kids/
 │   └── coordenador.js           Inicialização e ligação dos fluxos
 ├── tests/domain.test.js         Testes das funções puras
 ├── moment/                     Página independente “Voltaremos em breve”
+├── novo-visual-em-teste/        Nova apresentação, estilos, módulos e testes isolados
+├── deploy/                     Pacote gerado para publicação do catálogo atual
+├── scripts/preparar-deploy.js   Gera somente os arquivos públicos do catálogo
 ├── docs/ARQUITETURA.md          Contratos e funcionamento técnico
 ├── docs/GUIA-DE-MANUTENCAO.md   Receitas práticas e solução de problemas
 ├── .editorconfig                Recuo, UTF-8 e finais de linha nos editores
@@ -156,14 +171,28 @@ No modal do produto, a imagem principal pode ser aberta em tela cheia. O visuali
 
 Nunca coloque `service_role`, senha de banco, token administrativo, chave secret ou webhook privado no repositório. Como o catálogo acessa o Supabase pelo navegador, RLS e as permissões do Storage são obrigatórias.
 
-## Deploy em domínio próprio
+## Preparar a pasta de deploy
 
 1. Instale as ferramentas com `npm ci` (ou `npm.cmd ci` no PowerShell).
 2. Execute `npm run check` e `npm test` (ou `npm.cmd run check` e `npm.cmd test` no PowerShell).
-3. Envie **`index.html`, `css/`, `js/`, `imagens/` e `sitemap.xml` da raiz do projeto** para a raiz pública da hospedagem, como `public_html/`, `www/` ou o diretório indicado pelo provedor. O `index.html` deve ficar diretamente nessa raiz.
-4. Aponte o DNS do domínio para a hospedagem conforme as instruções do provedor e habilite HTTPS.
+3. Gere o pacote com `npm run deploy:prepare` (ou `npm.cmd run deploy:prepare` no PowerShell).
 
-Preserve os nomes e a estrutura das pastas. Não envie a raiz inteira do repositório: `.git/`, `.rollback/`, `.vscode/`, `node_modules/`, testes, documentação e configurações de desenvolvimento não fazem parte do site público. Para atualizações, envie somente os arquivos alterados, mantendo seus caminhos.
+A pasta `deploy/` conterá somente:
+
+```text
+deploy/
+├── index.html
+├── sitemap.xml
+├── css/
+├── js/
+└── imagens/
+```
+
+O comando apenas prepara arquivos locais; não publica nem altera os sites que estão no ar. A página “Voltaremos em breve”, em `moment/`, fica fora do pacote. Ela pode continuar no domínio próprio enquanto o catálogo é testado em outra hospedagem.
+
+Para publicar o catálogo, use o **conteúdo de `deploy/`** como raiz pública da hospedagem. O `index.html` precisa ficar diretamente nessa raiz. Preserve os nomes e a estrutura das pastas. O pacote não inclui Git, dependências de desenvolvimento, testes, documentação nem configurações do editor.
+
+Depois de alterar o catálogo, execute novamente `npm run deploy:prepare`. A pasta é recriada para eliminar arquivos antigos; edite sempre as fontes da raiz do projeto. `deploy/` é uma saída gerada e fica fora do Git e da formatação.
 
 O título, a descrição e os dados estruturados `WebSite` estão no `<head>` de `index.html`. O `sitemap.xml` lista o endereço público do catálogo; atualize sua data `lastmod` quando publicar uma alteração relevante na página.
 
