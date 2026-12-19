@@ -2279,6 +2279,11 @@ body:has(.home-page) .site-footer {
   border: 0;
   background: var(--surface-soft);
 }
+.drawer-header .icon-button:focus-visible {
+  outline: none;
+  background: var(--orange-soft);
+  color: var(--orange-hover);
+}
 .drawer-body {
   flex: 1;
   min-height: 0;
