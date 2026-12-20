@@ -142,12 +142,13 @@ export function estadoVazio(
   titulo,
   texto,
   destino = rota('catalogo'),
-  acao = 'Explorar brinquedos'
+  acao = 'Explorar brinquedos',
+  simbolo = 'cube'
 ) {
   return elemento(
     'section',
     { class: 'empty-state' },
-    elemento('span', { class: 'empty-icon' }, icone('sun')),
+    elemento('span', { class: 'empty-icon empty-icon-' + simbolo }, icone(simbolo)),
     elemento('h2', { text: titulo }),
     elemento('p', { text: texto }),
     link(acao, destino, 'button button-primary')

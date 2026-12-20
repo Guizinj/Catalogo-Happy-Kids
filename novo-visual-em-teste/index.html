@@ -59,10 +59,6 @@
         <circle cx="12" cy="12" r="9" />
         <path d="M12 7v5l3 2" />
       </symbol>
-      <symbol id="i-sun" viewBox="0 0 24 24">
-        <circle cx="12" cy="12" r="4" />
-        <path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5" />
-      </symbol>
       <symbol id="i-cube" viewBox="0 0 24 24">
         <path d="m12 3 9 5-9 5-9-5 9-5Zm9 5v10l-9 5-9-5V8m9 5v10M7 5.8l9 5" />
       </symbol>
@@ -111,13 +107,15 @@
       </symbol>
     </svg>
 
-    <div class="preview-bar">
-      <div class="container">
-        <span><span class="status-dot"></span> Novo visual · em teste</span
-        ><a href="../index.html">Ver catálogo atual <span aria-hidden="true">↗</span></a>
-      </div>
-    </div>
     <header class="site-header">
+      <div class="top-messages">
+        <p class="sr-only">Happy Kids. Sua melhor loja de brinquedos. Parcelamento sem juros.</p>
+        <button type="button" id="alternar-mensagens" aria-label="Pausar mensagens do topo">
+          <span class="top-message is-active" aria-hidden="true">Happy Kids</span>
+          <span class="top-message" aria-hidden="true">Sua melhor loja de brinquedos</span>
+          <span class="top-message" aria-hidden="true">Parcelamento sem juros</span>
+        </button>
+      </div>
       <div class="header-main container">
         <button
           type="button"
@@ -151,6 +149,16 @@
           </button>
         </form>
         <div class="header-actions">
+          <button
+            type="button"
+            id="abrir-busca-header"
+            class="header-search-trigger"
+            aria-label="Abrir busca"
+            aria-expanded="false"
+            aria-controls="busca-header"
+          >
+            <svg class="icon" aria-hidden="true"><use href="#i-search" /></svg>
+          </button>
           <a
             class="header-favorites"
             href="#/favoritos"
@@ -218,6 +226,7 @@
         </div>
         <div>
           <h2>Catálogo</h2>
+          <a href="../index.html">Ver catálogo atual</a>
           <a href="#/catalogo">Todos os brinquedos</a
           ><a href="#/catalogo?selecao=mais-vendidos">Mais vendidos</a
           ><a href="#/favoritos" data-abrir-favoritos>Meus favoritos</a>

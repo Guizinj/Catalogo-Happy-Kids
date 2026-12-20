@@ -14,6 +14,7 @@ Não abra o HTML diretamente por `file://`: a prévia usa módulos JavaScript.
 
 ## O que está funcionando
 
+- Cabeçalho próximo ao catálogo original: faixa laranja com as três mensagens da loja, logo em destaque e ícones laranja. No celular, a lupa abre e recolhe a busca; no desktop, o campo permanece disponível. As mensagens alternam a cada quatro segundos, podem ser pausadas tocando na faixa e respeitam movimento reduzido. O acesso ao catálogo atual fica no rodapé.
 - Menu lateral no celular: tocar na categoria expande suas subcategorias e o acesso “Ver todos”.
 - Início inspirado na organização da Toymania, mantendo a paleta laranja e as artes originais da Happy Kids: banner junto ao cabeçalho, horizontal no desktop e três artes no celular, com setas, deslize e indicadores sobre a imagem. Categorias em uma faixa horizontal no celular. A vitrine permite selecionar categorias presentes nos produtos exibidos; “Ver todos” abre o catálogo completo com a mesma seleção. Depois dos mais vendidos, “Mais brinquedos” mostra até oito outros produtos disponíveis, sem repetir a vitrine anterior, com acesso ao catálogo completo. Os produtos e preços vêm do catálogo real, sem promoções inventadas.
 - Catálogo com filtros combinados de busca, categoria, subcategoria e idade, além de ordenação e paginação. A seleção de mais vendidos vem dos atalhos da loja, sem opção adicional no formulário de filtros.

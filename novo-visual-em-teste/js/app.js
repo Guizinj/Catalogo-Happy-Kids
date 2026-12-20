@@ -432,7 +432,8 @@ async function paginaInicio() {
         'Nenhum produto disponível no momento',
         'Consulte nossa equipe pelo WhatsApp.',
         rota('lojas'),
-        'Nossas lojas'
+        'Nossas lojas',
+        'chat'
       );
   const categoriasVitrine = CATEGORIAS.filter((categoria) =>
     produtosVitrine.some((produto) => produto.categoria === categoria.nome)
@@ -590,7 +591,8 @@ async function paginaCatalogo(parametros, chave) {
           'Nenhum produto encontrado',
           'Tente outra busca ou ajuste os filtros para ver mais opções.',
           rota('catalogo'),
-          'Ver todos os produtos'
+          'Ver todos os produtos',
+          'search'
         )
       );
     status.textContent = contagemProdutos(atual.produtos.length, atual.temMais);
@@ -1105,7 +1107,8 @@ function desenharListaFavoritos() {
         'Seus favoritos estão vazios',
         'Toque no coração de um produto para adicioná-lo à sua lista.',
         rota('catalogo'),
-        'Ver produtos'
+        'Ver produtos',
+        'heart'
       )
     );
   const total = lista.reduce((soma, produto) => soma + produto.preco * produto.quantidade, 0);
@@ -1472,6 +1475,54 @@ document.getElementById('painel-favoritos').addEventListener('close', () => {
   document.querySelector('[data-nav="inicio"]').setAttribute('aria-current', 'page');
 });
 const header = document.querySelector('.site-header');
+const abrirBuscaHeader = document.getElementById('abrir-busca-header');
+function fecharBuscaHeader() {
+  delete header.dataset.buscaAberta;
+  abrirBuscaHeader.setAttribute('aria-expanded', 'false');
+  abrirBuscaHeader.setAttribute('aria-label', 'Abrir busca');
+}
+abrirBuscaHeader.addEventListener('click', () => {
+  if (header.hasAttribute('data-busca-aberta')) {
+    fecharBuscaHeader();
+    return;
+  }
+  header.dataset.buscaAberta = '';
+  abrirBuscaHeader.setAttribute('aria-expanded', 'true');
+  abrirBuscaHeader.setAttribute('aria-label', 'Fechar busca');
+  document.getElementById('termo-busca').focus();
+});
+document.getElementById('busca-header').addEventListener('keydown', (evento) => {
+  if (evento.key !== 'Escape' || !header.hasAttribute('data-busca-aberta')) return;
+  evento.preventDefault();
+  fecharBuscaHeader();
+  abrirBuscaHeader.focus();
+});
+
+const mensagensTopo = [...document.querySelectorAll('.top-message')];
+const alternarMensagens = document.getElementById('alternar-mensagens');
+let mensagemTopoAtual = 0;
+let mensagensPausadas = false;
+let temporizadorMensagens;
+function atualizarRotacaoMensagens() {
+  clearInterval(temporizadorMensagens);
+  if (document.hidden || mensagensPausadas) return;
+  temporizadorMensagens = setInterval(() => {
+    mensagensTopo[mensagemTopoAtual].classList.remove('is-active');
+    mensagemTopoAtual = (mensagemTopoAtual + 1) % mensagensTopo.length;
+    mensagensTopo[mensagemTopoAtual].classList.add('is-active');
+  }, 4000);
+}
+alternarMensagens.addEventListener('click', () => {
+  mensagensPausadas = !mensagensPausadas;
+  alternarMensagens.setAttribute(
+    'aria-label',
+    mensagensPausadas ? 'Retomar mensagens do topo' : 'Pausar mensagens do topo'
+  );
+  atualizarRotacaoMensagens();
+});
+document.addEventListener('visibilitychange', atualizarRotacaoMensagens);
+atualizarRotacaoMensagens();
+
 document.querySelectorAll('dialog').forEach((dialog) => {
   dialog.addEventListener('keydown', () => {
     dialog.dataset.movimentoInstantaneo = 'true';
@@ -1503,6 +1554,10 @@ document.getElementById('busca-header').addEventListener('submit', (evento) => {
   const atual = caminhoAtual();
   const filtros =
     atual.pagina === 'catalogo' ? parametrosFiltros(lerFiltros(atual.parametros)) : {};
+  if (header.hasAttribute('data-busca-aberta')) {
+    campo.blur();
+    fecharBuscaHeader();
+  }
   irParaCatalogo({ ...filtros, busca: termo });
 });
 document.addEventListener('click', (evento) => {
