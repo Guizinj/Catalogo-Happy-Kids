@@ -38,6 +38,8 @@ A tipografia principal é Fredoka, com pesos 500 e 600 nos títulos, menus, cate
 
 A paleta fica centralizada em `css/visual.css`. Início, catálogo, produto, relacionados, lojas, ajuda, menu, filtros, favoritos, aviso e galeria seguem as mesmas cores e estados de interação.
 
+O laranja principal é `#f66a09`, o mesmo do catálogo original. Faixa do topo, botões, seleções, preços e links laranja usam essa referência; hover, bordas e foco derivam dela.
+
 | Uso                                                        | Direção                                               |
 | ---------------------------------------------------------- | ----------------------------------------------------- |
 | Botões principais, preços, seleção ativa e foco de teclado | Laranja nas ações e nos detalhes da marca.            |
