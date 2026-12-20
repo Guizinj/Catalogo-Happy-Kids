@@ -1591,7 +1591,8 @@ body:has(.home-page) .site-footer {
   opacity: 0;
   transform: translate(-50%, 16px);
 }
-.toast-error {
+.toast-error,
+.toast-removal {
   background: var(--error);
   border-color: var(--error);
 }
@@ -2546,7 +2547,20 @@ body:has(.home-page) .site-footer {
   font-size: 11px;
 }
 .menu-secondary {
-  margin-top: 20px;
+  margin-top: 24px;
+  padding-top: 12px;
+  border-top: 1px solid var(--line);
+}
+.menu-secondary a {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  font-size: 13px;
+}
+.menu-secondary .icon {
+  width: 20px;
+  height: 20px;
+  color: var(--teal);
 }
 .favorites-drawer .product-category {
   font-size: 9px;

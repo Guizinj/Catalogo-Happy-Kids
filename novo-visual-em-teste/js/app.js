@@ -89,16 +89,17 @@ function prepararAnimacao(elemento) {
   );
 }
 
-function notificar(texto, erro = false) {
+function notificar(texto, tipo = 'sucesso') {
   const toast = document.getElementById('toast');
   prepararAnimacao(toast);
   clearTimeout(toastTimer);
   toast.textContent = texto;
-  toast.classList.toggle('toast-error', erro);
+  toast.classList.toggle('toast-error', tipo === 'erro');
+  toast.classList.toggle('toast-removal', tipo === 'remocao');
   toast.hidden = false;
   toastTimer = setTimeout(() => {
     toast.hidden = true;
-  }, 3500);
+  }, 2000);
 }
 
 function atualizarFavoritos() {
@@ -112,12 +113,11 @@ function atualizarFavoritos() {
   document.querySelectorAll('[data-favorito]').forEach((botao) => {
     const codigo = botao.dataset.favorito;
     const ativo = favoritos.contem(codigo);
+    const acao = ativo ? 'Remover dos favoritos' : 'Guardar nos favoritos';
+    const rotulo = botao.querySelector('[data-rotulo-favorito]');
+    if (rotulo) rotulo.textContent = acao;
     botao.setAttribute('aria-pressed', String(ativo));
-    botao.setAttribute(
-      'aria-label',
-      (ativo ? 'Remover dos favoritos: ' : 'Favoritar: ') +
-        (produtos.get(codigo)?.nome || 'brinquedo')
-    );
+    botao.setAttribute('aria-label', acao + ': ' + (produtos.get(codigo)?.nome || 'brinquedo'));
   });
   if (document.getElementById('lista-favoritos')) desenharListaFavoritos();
 }
@@ -149,12 +149,15 @@ function alternar(codigo) {
   const produto = produtos.get(codigo) || favoritos.listar().find((item) => item.codigo === codigo);
   const resultado = favoritos.alternar(produto);
   if (!resultado.sucesso) {
-    notificar('Não foi possível salvar seus favoritos neste navegador.', true);
+    notificar('Não foi possível salvar seus favoritos neste navegador.', 'erro');
     return;
   }
   atualizarFavoritos();
   notificar(
-    resultado.adicionado ? 'Produto adicionado aos favoritos.' : 'Brinquedo removido dos favoritos.'
+    resultado.adicionado
+      ? 'Produto adicionado aos favoritos.'
+      : 'Brinquedo removido dos favoritos.',
+    resultado.adicionado ? 'sucesso' : 'remocao'
   );
   if (resultado.adicionado) avisarPrimeiraAdicao();
 }
@@ -609,7 +612,7 @@ async function paginaCatalogo(parametros, chave) {
       registrar(resultado.produtos);
       if (grid.isConnected) atualizar();
     } catch {
-      notificar('Não foi possível carregar mais produtos. Tente novamente.', true);
+      notificar('Não foi possível carregar mais produtos. Tente novamente.', 'erro');
     } finally {
       consultasPendentes.delete(chave);
       mais.disabled = false;
@@ -952,7 +955,12 @@ async function paginaProduto(codigo) {
               'aria-pressed': String(favoritos.contem(produto.codigo))
             },
             icone('heart'),
-            'Guardar nos favoritos'
+            el('span', {
+              'data-rotulo-favorito': true,
+              text: favoritos.contem(produto.codigo)
+                ? 'Remover dos favoritos'
+                : 'Guardar nos favoritos'
+            })
           )
         ),
         el(
@@ -1594,7 +1602,7 @@ document.addEventListener('click', (evento) => {
       )
     )
       atualizarFavoritos();
-    else notificar('Não foi possível atualizar a quantidade neste navegador.', true);
+    else notificar('Não foi possível atualizar a quantidade neste navegador.', 'erro');
   }
   const remover = evento.target.closest('[data-remover]');
   if (remover) {
